@@ -22,6 +22,7 @@ import {
 } from "@/lib/slot";
 
 const START = 50000;
+const KEY = "golden-sky-fortune:v1"; // localStorage key
 const SYM_NAME: Record<string, string> = {
   R: "Red brilliant",
   P: "Purple diamond",
@@ -88,6 +89,28 @@ export default function SlotGame() {
   const lock = useRef(false),
     reels = useRef(INIT),
     mview = useRef(INIT_M);
+  const [ready, setReady] = useState(false);
+  // load saved game (balance, bet, extra bet, turbo) once on mount
+  useEffect(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      if (s) {
+        if (Number.isFinite(s.balance) && s.balance >= 0) setBalance(s.balance);
+        if (Number.isFinite(s.bet) && s.bet >= MIN_BET && s.bet <= MAX_BET)
+          setBet(Math.floor(s.bet));
+        if (typeof s.ex === "boolean") setEx(s.ex);
+        if (typeof s.turbo === "boolean") setTurbo(s.turbo);
+      }
+    } catch {}
+    setReady(true);
+  }, []);
+  // save on every change (only after the load above, so defaults never overwrite the save)
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ balance, bet, ex, turbo }));
+    } catch {}
+  }, [ready, balance, bet, ex, turbo]);
   const cost = bet * (ex ? 1.5 : 1);
   const commitBet = () => {
     const v = Math.floor(Number(draft));

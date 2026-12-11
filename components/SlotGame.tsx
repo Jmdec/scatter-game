@@ -10,7 +10,8 @@ import {
   Reel,
   SymId,
   evaluate,
-  makeReel,
+  isFullWild,
+  makeReels,
   multIdx,
   multItems,
   nextBet,
@@ -153,7 +154,7 @@ export default function SlotGame() {
     setTx("Transaction " + Date.now().toString().slice(-11));
     const demo = location.hash === "#demo",
       t = turbo ? 0.45 : 1;
-    const R = [0, 1, 2].map(() => makeReel(ex, demo)),
+    const R = makeReels(ex, demo),
       mi = multIdx(ex),
       nud = nudgeRoll(demo);
     const first: Item[] = nud
@@ -248,7 +249,13 @@ export default function SlotGame() {
       setWin(total);
       setBalance((b) => b + total);
       setMsg(
-        (total >= cost * 20 ? "Big win! " : "Win ") + fmt(total) + ` · ×${m}`,
+        (isFullWild(R)
+          ? "FULL WILD! "
+          : total >= cost * 20
+            ? "Big win! "
+            : "Win ") +
+          fmt(total) +
+          ` · ×${m}`,
       );
     }
     lock.current = false;
@@ -475,15 +482,16 @@ export default function SlotGame() {
             ))}
         </ol>
         <p className="pt-note">
-          <b>Wild</b> replaces any symbol. <b>Super Wild</b> fills a whole reel;
-          on a win the side reel rerolls as many times as its number and every
-          roll is added to the multiplier. <b>Ex Nudge</b> lands only on the
-          side reel (right end) and rerolls it as many times as its number (Ex
-          Nudge 10 = 10 rerolls), all added together. Rerolls only happen on a
-          win. Every win is multiplied by the side reel (1x–1000x per roll). Bet
-          has no limit: use − / + or tap the bet to type any amount. Extra bet
-          costs 1.5× bet, pays on the full 1.5× stake, and the side reel never
-          shows 1x (starts at 2x).
+          <b>Wild</b> replaces any symbol. Rarely, <b>Full Wild</b> turns every
+          cell Wild and all 5 lines pay 25x. <b>Super Wild</b> fills a whole
+          reel; on a win the side reel rerolls as many times as its number and
+          every roll is added to the multiplier. <b>Ex Nudge</b> lands only on
+          the side reel (right end) and rerolls it as many times as its number
+          (Ex Nudge 10 = 10 rerolls), all added together. Rerolls only happen on
+          a win. Every win is multiplied by the side reel (1x–1000x per roll).
+          Bet has no limit: use − / + or tap the bet to type any amount. Extra
+          bet costs 1.5× bet, pays on the full 1.5× stake, and the side reel
+          never shows 1x (starts at 2x).
         </p>
       </div>
     </div>

@@ -66,6 +66,15 @@ export const makeReel = (ex: boolean, demo = false): Reel =>
   Math.random() < (demo ? 0.3 : ex ? 0.0037 : 0.0035)
     ? { sx: pick(SX, SXW) }
     : { c: [sym(ex), sym(ex), sym(ex)] };
+// Full Wild: every cell on all 3 reels is Wild (all 5 lines pay the Wild prize)
+export const FULL_WILD = { normal: 0.0003, extra: 0.0003, demo: 0.1 }; // ~1 in 3,300 spins (#demo: 10%)
+export const makeReels = (ex: boolean, demo = false): Reel[] =>
+  Math.random() <
+  (demo ? FULL_WILD.demo : ex ? FULL_WILD.extra : FULL_WILD.normal)
+    ? [0, 1, 2].map(() => ({ c: ["W", "W", "W"] as SymId[] }))
+    : [0, 1, 2].map(() => makeReel(ex, demo));
+export const isFullWild = (R: Reel[]) =>
+  R.every((r) => "c" in r && r.c.every((k) => k === "W"));
 // Ex Nudge landing on the side reel (0 = none); value = number of rerolls
 export const nudgeRoll = (demo = false) =>
   Math.random() < (demo ? 0.25 : 0.025) ? pick(NV, NW) : 0;
